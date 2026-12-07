@@ -1,0 +1,47 @@
+import { Link } from 'react-router-dom';
+import { Clock, User } from 'lucide-react';
+
+const NewsCard = ({ article, className = '' }) => {
+  const date = new Date(article.published_at).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+  const readingTime = Math.ceil((article.content || '').split(' ').length / 200) || 1;
+
+  return (
+    <article className={`group ${className}`}>
+      {article.featured_image && (
+        <div className="relative aspect-video rounded-xl overflow-hidden mb-3 bg-gray-200">
+          <Link to={`/article/${article.slug}`} aria-label={`Read article: ${article.title}`} className="block h-full w-full">
+            <img
+              src={article.featured_image}
+              alt={article.title}
+              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+              style={{ objectPosition: `${article.thumbnail_position_x ?? 50}% ${article.thumbnail_position_y ?? 50}%` }}
+              loading="lazy"
+            />
+          </Link>
+          {article.is_featured && (
+            <span className="absolute top-2 left-2 bg-brand-600 text-white text-xs font-bold px-2 py-1 rounded">Featured</span>
+          )}
+        </div>
+      )}
+      <div className="flex items-start gap-1 mb-1">
+        <span className="text-xs font-medium text-brand-600 bg-brand-50 px-2 py-1 rounded">{article.category_name}</span>
+        {article.is_breaking && (
+          <span className="text-xs font-medium text-red-600 bg-red-50 px-2 py-1 rounded border border-red-200">Breaking</span>
+        )}
+      </div>
+      <Link to={`/article/${article.slug}`} className="block">
+        <h3 className="text-lg font-bold text-slate-900 group-hover:text-brand-600 transition leading-tight">{article.title}</h3>
+      </Link>
+      <div className="flex items-center gap-4 text-xs text-gray-500 mt-2">
+        <span className="flex items-center gap-1">
+          <User className="h-4 w-4" /> {article.author_name}
+        </span>
+        <span className="flex items-center gap-1">
+          <Clock className="h-4 w-4" /> {date} • {readingTime} min read
+        </span>
+      </div>
+    </article>
+  );
+};
+
+export default NewsCard;

@@ -1,0 +1,1 @@
+{"title":"Test Article from API","subtitle":"Testing content creation","slug":"test-article-api","content":"<p>This is a test article created via API to verify CRUD operations work.</p>","category_id":2,"author_id":1,"status":"published","is_featured":0,"is_breaking":0,"seo_title":"Test Article","seo_description":"A test article for verifying CRUD"}
