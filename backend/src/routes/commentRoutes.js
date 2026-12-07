@@ -1,14 +1,14 @@
 const express = require('express');
 const router = express.Router();
 const commentController = require('../controllers/commentController');
-const auth = require('../middleware/auth');
+const adminOrAuthorAuth = require('../middleware/adminOrAuthorAuth');
 const { csrfProtection } = require('../middleware/csrf');
 
 router.post('/', csrfProtection, commentController.create);
 router.get('/news/:slug', csrfProtection, commentController.getByNews);
 
-router.get('/admin', auth, commentController.getAllAdmin);
-router.put('/:id/status', auth, csrfProtection, commentController.updateStatus);
-router.delete('/:id', auth, csrfProtection, commentController.remove);
+router.get('/admin', adminOrAuthorAuth, commentController.getAllAdmin);
+router.put('/:id/status', adminOrAuthorAuth, csrfProtection, commentController.updateStatus);
+router.delete('/:id', adminOrAuthorAuth, csrfProtection, commentController.remove);
 
 module.exports = router;

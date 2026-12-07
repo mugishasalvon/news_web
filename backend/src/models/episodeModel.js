@@ -1,6 +1,6 @@
 const { pool } = require('../config/database');
 
-const getAll = async ({ season_id, story_id, status } = {}) => {
+const getAll = async ({ season_id, story_id, status, author_id } = {}) => {
   let where = 'WHERE 1=1';
   const params = [];
   if (season_id) {
@@ -14,6 +14,10 @@ const getAll = async ({ season_id, story_id, status } = {}) => {
   if (status) {
     where += ' AND status = ?';
     params.push(status);
+  }
+  if (author_id) {
+    where += ' AND author_id = ?';
+    params.push(author_id);
   }
   const [rows] = await pool.query(
     `SELECT *, thumbnail_position_x, thumbnail_position_y FROM episodes ${where} ORDER BY episode_number ASC, title ASC`,
@@ -35,10 +39,10 @@ const getBySlug = async (slug) => {
 const create = async (data) => {
   const [result] = await pool.query(
     `INSERT INTO episodes
-     (season_id, story_id, episode_number, title, slug, description, content, thumbnail, thumbnail_position_x, thumbnail_position_y, video_url, duration, status, sort_order, seo_title, seo_description, published_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+     (author_id, season_id, story_id, episode_number, title, slug, description, content, thumbnail, thumbnail_position_x, thumbnail_position_y, video_url, duration, status, sort_order, seo_title, seo_description, published_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     [
-      data.season_id || null, data.story_id || null, data.episode_number, data.title, data.slug, data.description || null,
+      data.author_id || null, data.season_id || null, data.story_id || null, data.episode_number, data.title, data.slug, data.description || null,
       data.content || null, data.thumbnail || null, data.thumbnail_position_x || 50, data.thumbnail_position_y || 50,
       data.video_url || null, data.duration || null, data.status || 'draft', data.sort_order || 0,
       data.seo_title || null, data.seo_description || null, data.published_at || null,
@@ -51,7 +55,7 @@ const update = async (id, data) => {
   const fields = [];
   const values = [];
   const allowed = [
-    'season_id', 'story_id', 'episode_number', 'title', 'slug', 'description', 'content',
+    'author_id', 'season_id', 'story_id', 'episode_number', 'title', 'slug', 'description', 'content',
     'thumbnail', 'thumbnail_position_x', 'thumbnail_position_y', 'video_url', 'duration', 'status', 'sort_order', 'seo_title',
     'seo_description', 'published_at',
   ];

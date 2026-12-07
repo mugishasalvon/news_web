@@ -36,11 +36,11 @@ INSERT INTO categories (name, slug, description, sort_order, is_active) VALUES
   ('Entertainment', 'entertainment', 'Movies, music, and celebrities', 9, 1),
   ('Lifestyle', 'lifestyle', 'Lifestyle, culture, and wellbeing', 10, 1);
 
--- Authors
-INSERT INTO authors (name, email, bio, avatar, is_active) VALUES
-  ('Jane Doe', 'jane.doe@example.com', 'Senior writer covering technology and business.', '/uploads/authors/jane.jpg', 1),
-  ('John Smith', 'john.smith@example.com', 'Political correspondent with a decade of experience.', '/uploads/authors/john.jpg', 1),
-  ('Maria Garcia', 'maria.garcia@example.com', 'Health and science journalist.', '/uploads/authors/maria.jpg', 1);
+-- Authors (seed password will be overwritten by createAuthor script; placeholder bcrypt hash)
+INSERT INTO authors (name, email, password_hash, bio, avatar, is_active, role) VALUES
+  ('Jane Doe', 'jane.doe@example.com', '$2a$10$K7LxJmPqR9vT2yW5uA8eOeJfGhIjKlMnOpQrStUvWxYz1234567890', 'Senior writer covering technology and business.', '/uploads/authors/jane.jpg', 1, 'news'),
+  ('John Smith', 'john.smith@example.com', '$2a$10$K7LxJmPqR9vT2yW5uA8eOeJfGhIjKlMnOpQrStUvWxYz1234567890', 'Political correspondent with a decade of experience.', '/uploads/authors/john.jpg', 1, 'stories_episodes'),
+  ('Maria Garcia', 'maria.garcia@example.com', '$2a$10$K7LxJmPqR9vT2yW5uA8eOeJfGhIjKlMnOpQrStUvWxYz1234567890', 'Health and science journalist.', '/uploads/authors/maria.jpg', 1, 'full');
 
 -- Tags
 INSERT INTO tags (name, slug) VALUES

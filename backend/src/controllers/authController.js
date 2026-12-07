@@ -52,6 +52,9 @@ const me = async (req, res) => {
 };
 
 const updateProfile = async (req, res) => {
+  if (req.userType === 'author') {
+    return res.status(403).json({ success: false, message: 'Authors are not allowed to modify admin profile' });
+  }
   const { name, email, avatar } = req.body || {};
   const normalizedName = typeof name === 'string' ? name.trim() : '';
   const normalizedEmail = typeof email === 'string' ? email.trim().toLowerCase() : '';
@@ -105,6 +108,9 @@ const updateProfile = async (req, res) => {
 };
 
 const changePassword = async (req, res) => {
+  if (req.userType === 'author') {
+    return res.status(403).json({ success: false, message: 'Authors are not allowed to modify admin password' });
+  }
   const { current_password: currentPassword, new_password: newPassword, confirm_password: confirmPassword } = req.body || {};
   if (typeof currentPassword !== 'string' || !currentPassword) {
     return res.status(400).json({ success: false, message: 'Current password is required' });
@@ -136,6 +142,58 @@ const changePassword = async (req, res) => {
   } catch (error) {
     console.error('Admin password change failed:', error.message);
     res.status(500).json({ success: false, message: 'Failed to change password' });
+  }
+};
+
+const authorLogin = async (req, res) => {
+  try {
+    const { email, password } = req.body;
+    if (!email || !password) {
+      return res.status(400).json({ success: false, message: 'Email and password are required' });
+    }
+    const [rows] = await pool.query('SELECT * FROM authors WHERE email = ?', [email]);
+    const author = rows[0];
+    if (!author) {
+      return res.status(401).json({ success: false, message: 'Invalid credentials' });
+    }
+    if (!author.password_hash) {
+      return res.status(403).json({ success: false, message: 'Account has no password set' });
+    }
+    if (author.is_active === 0) {
+      return res.status(403).json({ success: false, message: 'Account is inactive' });
+    }
+    const valid = await comparePassword(password, author.password_hash);
+    if (!valid) {
+      return res.status(401).json({ success: false, message: 'Invalid credentials' });
+    }
+    const token = generateToken({ id: author.id, email: author.email, type: 'author', role: author.role });
+    res.cookie('token', token, {
+      httpOnly: true,
+      sameSite: 'Strict',
+      secure: process.env.NODE_ENV === 'production',
+      path: '/',
+      maxAge: 7 * 24 * 60 * 60 * 1000,
+    });
+    res.json({ success: true, author: { id: author.id, name: author.name, email: author.email, avatar: author.avatar, role: author.role } });
+  } catch (err) {
+    res.status(500).json({ success: false, message: err.message });
+  }
+};
+
+const authorLogout = (req, res) => {
+  res.clearCookie('token', { path: '/', httpOnly: true, sameSite: 'Strict' });
+  res.json({ success: true, message: 'Logged out' });
+};
+
+const authorMe = async (req, res) => {
+  try {
+    const [rows] = await pool.query('SELECT id, name, email, avatar, is_active, role FROM authors WHERE id = ?', [req.author.id]);
+    if (rows.length === 0) {
+      return res.status(404).json({ success: false, message: 'Author not found' });
+    }
+    res.json({ success: true, author: rows[0] });
+  } catch (err) {
+    res.status(500).json({ success: false, message: err.message });
   }
 };
 
@@ -177,4 +235,4 @@ const dashboard = async (req, res) => {
   }
 };
 
-module.exports = { login, logout, me, updateProfile, changePassword, dashboard, loginLimiter };
+module.exports = { login, logout, me, updateProfile, changePassword, dashboard, loginLimiter, authorLogin, authorLogout, authorMe };

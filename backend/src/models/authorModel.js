@@ -13,6 +13,11 @@ const getAllAdmin = async () => {
   return rows;
 };
 
+const getByEmail = async (email) => {
+  const [rows] = await pool.query('SELECT * FROM authors WHERE email = ?', [email]);
+  return rows[0] || null;
+};
+
 const getById = async (id) => {
   const [rows] = await pool.query('SELECT * FROM authors WHERE id = ?', [id]);
   return rows[0] || null;
@@ -53,12 +58,12 @@ const getNewsByAuthor = async (id, { page = 1, limit = 12 } = {}) => {
 const create = async (data) => {
   const [result] = await pool.query(
     `INSERT INTO authors
-     (name, email, bio, avatar, position, facebook_url, instagram_url, x_url, linkedin_url, youtube_url, is_active)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+     (name, email, password_hash, bio, avatar, position, facebook_url, instagram_url, x_url, linkedin_url, youtube_url, is_active, role)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     [
-      data.name, data.email, data.bio || null, data.avatar || null, data.position || null,
+      data.name, data.email, data.password_hash || null, data.bio || null, data.avatar || null, data.position || null,
       data.facebook_url || null, data.instagram_url || null, data.x_url || null,
-      data.linkedin_url || null, data.youtube_url || null, data.is_active !== false ? 1 : 0,
+      data.linkedin_url || null, data.youtube_url || null, data.is_active !== false ? 1 : 0, data.role || 'news',
     ]
   );
   return getById(result.insertId);
@@ -68,7 +73,7 @@ const update = async (id, data) => {
   const fields = [];
   const values = [];
   const allowed = [
-    'name', 'email', 'bio', 'avatar', 'position',
+    'name', 'email', 'password_hash', 'bio', 'avatar', 'position', 'role',
     'facebook_url', 'instagram_url', 'x_url', 'linkedin_url', 'youtube_url', 'is_active',
   ];
   for (const key of allowed) {
@@ -87,4 +92,4 @@ const remove = async (id) => {
   await pool.query('DELETE FROM authors WHERE id = ?', [id]);
 };
 
-module.exports = { getAll, getAllAdmin, getById, getPublicById, getNewsByAuthor, create, update, remove };
+module.exports = { getAll, getAllAdmin, getByEmail, getById, getPublicById, getNewsByAuthor, create, update, remove };

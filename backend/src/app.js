@@ -9,6 +9,7 @@ const errorHandler = require('./middleware/errorHandler');
 const { generateCsrfToken } = require('./middleware/csrf');
 const healthRoute = require('./routes/healthRoute');
 const authRoutes = require('./routes/authRoutes');
+const { authorRouter } = authRoutes;
 const newsRoutes = require('./routes/newsRoutes');
 const categoryRoutes = require('./routes/categoryRoutes');
 const authorRoutes = require('./routes/authorRoutes');
@@ -54,6 +55,7 @@ app.use('/uploads', express.static(path.join(__dirname, '..', 'uploads')));
 app.use('/api/health', healthRoute);
 
 app.use('/api/admin/auth', authRoutes);
+app.use('/api/authors/auth', authorRouter);
 app.use('/api/news', newsRoutes);
 app.use('/api/categories', categoryRoutes);
 app.use('/api/authors', authorRoutes);

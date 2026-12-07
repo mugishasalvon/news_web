@@ -2,7 +2,7 @@ const express = require('express');
 const multer = require('multer');
 const router = express.Router();
 const mediaController = require('../controllers/mediaController');
-const auth = require('../middleware/auth');
+const adminOrAuthorAuth = require('../middleware/adminOrAuthorAuth');
 const { csrfProtection } = require('../middleware/csrf');
 const { upload, SUBDIRS } = require('../middleware/upload');
 
@@ -29,8 +29,8 @@ const handleImageUpload = (req, res, next) => {
   });
 };
 
-router.get('/', auth, mediaController.getAll);
-router.post('/', auth, csrfProtection, selectUploadDirectory, handleImageUpload, mediaController.upload);
-router.delete('/:id', auth, csrfProtection, mediaController.remove);
+router.get('/', adminOrAuthorAuth, mediaController.getAll);
+router.post('/', adminOrAuthorAuth, csrfProtection, selectUploadDirectory, handleImageUpload, mediaController.upload);
+router.delete('/:id', adminOrAuthorAuth, csrfProtection, mediaController.remove);
 
 module.exports = router;

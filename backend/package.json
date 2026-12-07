@@ -7,7 +7,8 @@
     "dev": "nodemon server.js",
     "start": "node server.js",
     "createAdmin": "node scripts/createAdmin.js",
-    "migrate:cms": "node scripts/migrateCms.js"
+    "migrate:cms": "node scripts/migrateCms.js",
+    "migrate:author-auth": "node scripts/migrateAuthorAuth.js"
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",

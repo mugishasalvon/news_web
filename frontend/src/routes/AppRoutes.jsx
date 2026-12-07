@@ -17,6 +17,7 @@ import StoriesPage from '../pages/public/StoriesPage';
 import AuthorPage from '../pages/public/AuthorPage';
 import NotFound from '../pages/public/NotFound';
 import AdminLogin from '../pages/admin/Login';
+import AuthorLogin from '../pages/author/Login';
 import AdminDashboard from '../pages/admin/Dashboard';
 import ManageNews from '../pages/admin/ManageNews';
 import CreateNews from '../pages/admin/CreateNews';
@@ -25,6 +26,7 @@ import Categories from '../pages/admin/Categories';
 import Stories from '../pages/admin/Stories';
 import Episodes from '../pages/admin/Episodes';
 import Authors from '../pages/admin/Authors';
+import AuthorActivity from '../pages/admin/AuthorActivity';
 import MediaLibrary from '../pages/admin/MediaLibrary';
 import Tags from '../pages/admin/Tags';
 import Comments from '../pages/admin/Comments';
@@ -51,6 +53,7 @@ const router = createBrowserRouter([
       { path: 'episode/:slug', element: <EpisodeDetails /> },
       { path: 'article/:slug', element: <ArticleDetails /> },
       { path: 'category/:slug', element: <CategoryPage /> },
+      { path: 'author/login', element: <AuthorLogin /> },
       { path: 'author/:id', element: <AuthorPage /> },
       { path: 'trending', element: <TrendingPage /> },
       { path: '*', element: <NotFound /> },
@@ -77,6 +80,7 @@ const router = createBrowserRouter([
               { path: 'stories', element: <Stories /> },
               { path: 'episodes', element: <Episodes /> },
               { path: 'authors', element: <Authors /> },
+              { path: 'author-activity', element: <AuthorActivity /> },
               { path: 'tags', element: <Tags /> },
               { path: 'media', element: <MediaLibrary /> },
               { path: 'comments', element: <Comments /> },

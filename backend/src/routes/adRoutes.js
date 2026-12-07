@@ -1,16 +1,16 @@
 const express = require('express');
 const router = express.Router();
 const adController = require('../controllers/adController');
-const auth = require('../middleware/auth');
+const adminOrAuthorAuth = require('../middleware/adminOrAuthorAuth');
 const { csrfProtection } = require('../middleware/csrf');
 
 router.get('/', csrfProtection, adController.getAll);
-router.get('/admin', auth, adController.getAllAdmin);
-router.get('/admin/:id', auth, adController.getById);
+router.get('/admin', adminOrAuthorAuth, adController.getAllAdmin);
+router.get('/admin/:id', adminOrAuthorAuth, adController.getById);
 router.post('/:id/click', adController.trackClick);
 
-router.post('/', auth, csrfProtection, adController.create);
-router.put('/admin/:id', auth, csrfProtection, adController.update);
-router.delete('/admin/:id', auth, csrfProtection, adController.remove);
+router.post('/', adminOrAuthorAuth, csrfProtection, adController.create);
+router.put('/admin/:id', adminOrAuthorAuth, csrfProtection, adController.update);
+router.delete('/admin/:id', adminOrAuthorAuth, csrfProtection, adController.remove);
 
 module.exports = router;

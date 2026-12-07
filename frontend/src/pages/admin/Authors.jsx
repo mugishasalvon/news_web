@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import api from '../../services/api';
 import LocalImageInput from '../../components/admin/LocalImageInput';
+import { useAuth } from '../../context/AuthContext';
 
 const emptyAuthor = {
   name: '',
@@ -14,9 +15,11 @@ const emptyAuthor = {
   linkedin_url: '',
   youtube_url: '',
   is_active: true,
+  role: 'news',
 };
 
 const Authors = () => {
+  const { userType } = useAuth();
   const [authors, setAuthors] = useState([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -24,6 +27,24 @@ const Authors = () => {
   const [editingId, setEditingId] = useState(null);
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
+  const [setPasswordOpen, setSetPasswordOpen] = useState(false);
+  const [passwordAuthor, setPasswordAuthor] = useState(null);
+  const [newPassword, setNewPassword] = useState('');
+  const [settingPassword, setSettingPassword] = useState(false);
+  const [passwordError, setPasswordError] = useState('');
+  const [passwordMessage, setPasswordMessage] = useState('');
+  const [setRoleOpen, setSetRoleOpen] = useState(false);
+  const [roleAuthor, setRoleAuthor] = useState(null);
+  const [roleValue, setRoleValue] = useState('news');
+  const [settingRole, setSettingRole] = useState(false);
+  const [roleError, setRoleError] = useState('');
+  const [roleMessage, setRoleMessage] = useState('');
+
+  const roleOptions = [
+    ['news', 'News only'],
+    ['stories_episodes', 'Stories & Episodes'],
+    ['full', 'Full access'],
+  ];
 
   useEffect(() => {
     api.get('/authors/admin')
@@ -44,8 +65,8 @@ const Authors = () => {
     setSaving(true);
     try {
       const response = editingId
-        ? await api.put(`/authors/${editingId}`, form)
-        : await api.post('/authors', form);
+        ? await api.put(`/authors/${editingId}`, { ...form, role: form.role })
+        : await api.post('/authors', { ...form, role: form.role });
       const savedAuthor = response.data.data;
       setAuthors((current) => {
         const next = editingId
@@ -88,6 +109,73 @@ const Authors = () => {
       if (editingId === author.id) resetForm();
     } catch (err) {
       setError(err.response?.data?.message || 'Delete failed');
+    }
+  };
+
+  const openSetPassword = (author) => {
+    setPasswordAuthor(author);
+    setNewPassword('');
+    setPasswordError('');
+    setPasswordMessage('');
+    setSetPasswordOpen(true);
+  };
+
+  const closeSetPassword = () => {
+    setSetPasswordOpen(false);
+    setPasswordAuthor(null);
+    setNewPassword('');
+    setPasswordError('');
+    setPasswordMessage('');
+  };
+
+  const handleSetPassword = async (event) => {
+    event.preventDefault();
+    setPasswordError('');
+    setPasswordMessage('');
+    if (!passwordAuthor) return;
+    setSettingPassword(true);
+    try {
+      await api.put(`/authors/${passwordAuthor.id}/password`, { password: newPassword });
+      setPasswordMessage('Password updated');
+      setNewPassword('');
+      setSettingPassword(false);
+    } catch (err) {
+      setPasswordError(err.response?.data?.message || 'Failed to set password');
+      setSettingRole(false);
+    }
+  };
+
+  const openSetRole = (author) => {
+    setRoleAuthor(author);
+    setRoleValue(author.role || 'news');
+    setRoleError('');
+    setRoleMessage('');
+    setSetRoleOpen(true);
+  };
+
+  const closeSetRole = () => {
+    setSetRoleOpen(false);
+    setRoleAuthor(null);
+    setRoleValue('news');
+    setRoleError('');
+    setRoleMessage('');
+  };
+
+  const handleSetRole = async (event) => {
+    event.preventDefault();
+    setRoleError('');
+    setRoleMessage('');
+    if (!roleAuthor) return;
+    setSettingRole(true);
+    try {
+      await api.put(`/authors/${roleAuthor.id}/role`, { role: roleValue });
+      setRoleMessage('Role updated');
+      setAuthors((current) => current.map((item) => item.id === roleAuthor.id ? { ...item, role: roleValue } : item));
+      setRoleValue('');
+      setSettingRole(false);
+    } catch (err) {
+      setRoleError(err.response?.data?.message || 'Failed to set role');
+      setSettingRole(false);
     }
   };
 
@@ -157,7 +245,7 @@ const Authors = () => {
             <tr className="border-b border-gray-200 bg-gray-50">
               <th className="px-4 py-3 text-left text-xs font-medium uppercase text-gray-500">Author</th>
               <th className="px-4 py-3 text-left text-xs font-medium uppercase text-gray-500">Email</th>
-              <th className="px-4 py-3 text-left text-xs font-medium uppercase text-gray-500">Position</th>
+              <th className="px-4 py-3 text-left text-xs font-medium uppercase text-gray-500">Role</th>
               <th className="px-4 py-3 text-left text-xs font-medium uppercase text-gray-500">Status</th>
               <th className="px-4 py-3 text-right text-xs font-medium uppercase text-gray-500">Actions</th>
             </tr>
@@ -167,14 +255,22 @@ const Authors = () => {
               <tr key={author.id} className="border-b border-gray-100">
                 <td className="px-4 py-3 text-sm font-medium text-gray-800">{author.name}</td>
                 <td className="px-4 py-3 text-sm text-gray-600">{author.email}</td>
-                <td className="px-4 py-3 text-sm text-gray-600">{author.position || '—'}</td>
+                <td className="px-4 py-3 text-sm text-gray-600">
+                  <span className={`px-2 py-1 rounded text-xs font-medium ${author.role === 'full' ? 'bg-purple-100 text-purple-700' : author.role === 'stories_episodes' ? 'bg-blue-100 text-blue-700' : 'bg-green-100 text-green-700'}`}>
+                    {author.role === 'news' ? 'News' : author.role === 'stories_episodes' ? 'Stories & Episodes' : 'Full'}
+                  </span>
+                </td>
                 <td className="px-4 py-3 text-sm text-gray-600">{Number(author.is_active) ? 'Active' : 'Inactive'}</td>
                 <td className="space-x-3 px-4 py-3 text-right">
                   <button type="button" onClick={() => handleEdit(author)} className="text-sm text-brand-700 hover:text-brand-900">Edit</button>
+                  <button type="button" onClick={() => openSetPassword(author)} className="text-sm text-purple-700 hover:text-purple-900">Set password</button>
+                  <button type="button" onClick={() => openSetRole(author)} className="text-sm text-indigo-700 hover:text-indigo-900">Set role</button>
                   <button type="button" onClick={() => handleToggle(author)} className="text-sm text-gray-600 hover:text-gray-900">
                     {Number(author.is_active) ? 'Deactivate' : 'Activate'}
                   </button>
-                  <button type="button" onClick={() => handleDelete(author)} className="text-sm text-red-600 hover:text-red-800">Delete</button>
+                  {userType !== 'author' && (
+                    <button type="button" onClick={() => handleDelete(author)} className="text-sm text-red-600 hover:text-red-800">Delete</button>
+                  )}
                 </td>
               </tr>
             ))}
@@ -182,6 +278,76 @@ const Authors = () => {
           </tbody>
         </table>
       </div>
+
+      {setPasswordOpen && passwordAuthor && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm" onClick={closeSetPassword}>
+          <div className="bg-white rounded-xl p-6 w-full max-w-md shadow-xl" onClick={(e) => e.stopPropagation()}>
+            <h2 className="text-lg font-bold text-slate-900 mb-1">Set password for {passwordAuthor.name}</h2>
+            <p className="text-sm text-gray-600 mb-4">{passwordAuthor.email}</p>
+            {passwordError && <p role="alert" className="text-sm text-red-600 mb-4">{passwordError}</p>}
+            {passwordMessage && <p role="status" className="text-sm text-green-700 mb-4">{passwordMessage}</p>}
+            <form onSubmit={handleSetPassword} className="space-y-3">
+              <label className="block text-sm font-medium text-gray-700">
+                New password
+                <input
+                  type="password"
+                  required
+                  minLength={8}
+                  maxLength={128}
+                  value={newPassword}
+                  onChange={(e) => setNewPassword(e.target.value)}
+                  className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2"
+                />
+              </label>
+              <div className="flex gap-3 justify-end">
+                <button type="button" onClick={closeSetPassword} disabled={settingPassword} className="rounded-lg border px-4 py-2 text-gray-700 disabled:opacity-50">
+                  Cancel
+                </button>
+                <button type="submit" disabled={settingPassword} className="rounded-lg bg-brand-600 px-4 py-2 text-white transition hover:bg-brand-700 disabled:opacity-50">
+                  {settingPassword ? 'Setting...' : 'Set password'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {setRoleOpen && roleAuthor && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm" onClick={closeSetRole}>
+          <div className="bg-white rounded-xl p-6 w-full max-w-md shadow-xl" onClick={(e) => e.stopPropagation()}>
+            <h2 className="text-lg font-bold text-slate-900 mb-1">Set role for {roleAuthor.name}</h2>
+            <p className="text-sm text-gray-600 mb-4">{roleAuthor.email}</p>
+            {roleError && <p role="alert" className="text-sm text-red-600 mb-4">{roleError}</p>}
+            {roleMessage && <p role="status" className="text-sm text-green-700 mb-4">{roleMessage}</p>}
+            <form onSubmit={handleSetRole} className="space-y-3">
+              <label className="block text-sm font-medium text-gray-700">
+                Role
+                <select
+                  required
+                  value={roleValue}
+                  onChange={(e) => setRoleValue(e.target.value)}
+                  className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2"
+                >
+                  {roleOptions.map(([value, label]) => (
+                    <option key={value} value={value}>{label}</option>
+                  ))}
+                </select>
+                <p className="mt-1 text-xs text-gray-500">
+                  {roleValue === 'news' ? 'Can manage news only.' : roleValue === 'stories_episodes' ? 'Can manage stories and episodes only.' : 'Can manage all sections.'}
+                </p>
+              </label>
+              <div className="flex gap-3 justify-end">
+                <button type="button" onClick={closeSetRole} disabled={settingRole} className="rounded-lg border px-4 py-2 text-gray-700 disabled:opacity-50">
+                  Cancel
+                </button>
+                <button type="submit" disabled={settingRole} className="rounded-lg bg-brand-600 px-4 py-2 text-white transition hover:bg-brand-700 disabled:opacity-50">
+                  {settingRole ? 'Setting...' : 'Set role'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

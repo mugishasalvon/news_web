@@ -167,6 +167,7 @@ const Stories = () => {
           <thead>
             <tr className="border-b border-gray-200 bg-gray-50">
               <th className="px-4 py-3 text-left text-xs font-medium uppercase text-gray-500">Title</th>
+              <th className="px-4 py-3 text-left text-xs font-medium uppercase text-gray-500">Author</th>
               <th className="px-4 py-3 text-left text-xs font-medium uppercase text-gray-500">Status</th>
               <th className="px-4 py-3 text-left text-xs font-medium uppercase text-gray-500">Order</th>
               <th className="px-4 py-3 text-right text-xs font-medium uppercase text-gray-500">Actions</th>
@@ -174,10 +175,11 @@ const Stories = () => {
           </thead>
           <tbody>
             {loading ? (
-              <tr><td colSpan="4" className="px-4 py-8 text-center text-sm text-gray-500">Loading stories...</td></tr>
+              <tr><td colSpan="5" className="px-4 py-8 text-center text-sm text-gray-500">Loading stories...</td></tr>
             ) : stories.map((story) => (
               <tr key={story.id} className="border-b border-gray-100">
                 <td className="px-4 py-3 text-sm font-medium text-gray-800">{story.title}</td>
+                <td className="px-4 py-3 text-sm text-gray-600">{story.author_name || '—'}</td>
                 <td className="px-4 py-3 text-sm text-gray-600">{story.status}</td>
                 <td className="px-4 py-3 text-sm text-gray-600">{story.sort_order}</td>
                 <td className="space-x-3 px-4 py-3 text-right">

@@ -1,8 +1,8 @@
 const express = require('express');
 const router = express.Router();
 const analyticsController = require('../controllers/analyticsController');
-const auth = require('../middleware/auth');
+const adminOrAuthorAuth = require('../middleware/adminOrAuthorAuth');
 
-router.get('/', auth, analyticsController.getOverview);
+router.get('/', adminOrAuthorAuth, analyticsController.getOverview);
 
 module.exports = router;

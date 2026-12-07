@@ -119,6 +119,7 @@ const create = async (req, res) => {
     }
     const data = {
       ...body,
+      ...(req.userType === 'author' ? { author_id: req.author.id } : {}),
       thumbnail_position_x: body.thumbnail_position_x ?? 50,
       thumbnail_position_y: body.thumbnail_position_y ?? 50,
       content: sanitize(body.content),
@@ -126,6 +127,79 @@ const create = async (req, res) => {
     const article = await newsModel.create(data);
     await logActivity(req.admin.id, 'create', 'news', article.id, data);
     res.status(201).json({ success: true, data: article });
+  } catch (err) {
+    if (err.status) return res.status(err.status).json({ success: false, message: err.message });
+    res.status(500).json({ success: false, message: err.message });
+  }
+};
+
+const createAuthor = async (req, res) => {
+  try {
+    const body = req.body || {};
+    for (const key of ['thumbnail_position_x', 'thumbnail_position_y']) {
+      if (body[key] !== undefined && !isValidThumbnailPosition(body[key])) {
+        return res.status(400).json({ success: false, message: 'Thumbnail position must be an integer from 0 to 100' });
+      }
+    }
+    if (body.tag_ids !== undefined) {
+      const tagIds = parseTagIds(body.tag_ids);
+      if (!tagIds) {
+        return res.status(400).json({ success: false, message: 'Select up to 20 valid tags' });
+      }
+      body.tag_ids = tagIds;
+    } else {
+      body.tag_ids = [];
+    }
+    const data = {
+      ...body,
+      author_id: req.author.id,
+      thumbnail_position_x: body.thumbnail_position_x ?? 50,
+      thumbnail_position_y: body.thumbnail_position_y ?? 50,
+      status: 'draft',
+      content: sanitize(body.content),
+    };
+    const article = await newsModel.create(data);
+    await logActivity(null, 'create', 'news', article.id, data, req.author.id);
+    res.status(201).json({ success: true, data: article });
+  } catch (err) {
+    if (err.status) return res.status(err.status).json({ success: false, message: err.message });
+    res.status(500).json({ success: false, message: err.message });
+  }
+};
+
+const updateAuthor = async (req, res) => {
+  try {
+    const existing = await newsModel.getById(req.params.id);
+    if (!existing) {
+      return res.status(404).json({ success: false, message: 'Article not found' });
+    }
+    if (existing.author_id !== req.author.id) {
+      return res.status(403).json({ success: false, message: 'You can only edit your own articles' });
+    }
+    if (existing.status === 'deleted') {
+      return res.status(409).json({ success: false, message: 'Restore this article before editing it' });
+    }
+    const data = { ...req.body };
+    delete data.author_id;
+    for (const key of ['thumbnail_position_x', 'thumbnail_position_y']) {
+      if (data[key] !== undefined && !isValidThumbnailPosition(data[key])) {
+        return res.status(400).json({ success: false, message: 'Thumbnail position must be an integer from 0 to 100' });
+      }
+    }
+    if (data.tag_ids !== undefined) {
+      const tagIds = parseTagIds(data.tag_ids);
+      if (!tagIds) {
+        return res.status(400).json({ success: false, message: 'Select up to 20 valid tags' });
+      }
+      data.tag_ids = tagIds;
+    }
+    if (data.content !== undefined) data.content = sanitize(data.content);
+    const article = await newsModel.update(req.params.id, data);
+    if (!article) {
+      return res.status(404).json({ success: false, message: 'Article not found' });
+    }
+    await logActivity(null, 'update', 'news', req.params.id, data, req.author.id);
+    res.json({ success: true, data: article });
   } catch (err) {
     if (err.status) return res.status(err.status).json({ success: false, message: err.message });
     res.status(500).json({ success: false, message: err.message });
@@ -255,7 +329,9 @@ module.exports = {
   getBySlug,
   getById,
   create,
+  createAuthor,
   update,
+  updateAuthor,
   remove,
   publish,
   archive,

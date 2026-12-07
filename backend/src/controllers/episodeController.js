@@ -10,6 +10,18 @@ const getAll = async (req, res) => {
   }
 };
 
+const getMyEpisodes = async (req, res) => {
+  try {
+    if (req.userType === 'admin') {
+      return res.json({ success: true, data: [] });
+    }
+    const data = await episodeModel.getAll({ ...req.query, author_id: req.author.id });
+    res.json({ success: true, data });
+  } catch (err) {
+    res.status(500).json({ success: false, message: err.message });
+  }
+};
+
 const getAllPublic = async (req, res) => {
   try {
     const data = await episodeModel.getAll({ ...req.query, status: 'published' });
@@ -33,8 +45,12 @@ const getById = async (req, res) => {
 
 const create = async (req, res) => {
   try {
-    const episode = await episodeModel.create(req.body);
-    await logActivity(req.admin.id, 'create', 'episode', episode.id, req.body);
+    const body = req.body || {};
+    if (req.userType === 'author') {
+      body.author_id = req.author.id;
+    }
+    const episode = await episodeModel.create(body);
+    await logActivity(req.admin.id, 'create', 'episode', episode.id, body);
     res.status(201).json({ success: true, data: episode });
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });
@@ -43,12 +59,16 @@ const create = async (req, res) => {
 
 const update = async (req, res) => {
   try {
-    const episode = await episodeModel.update(req.params.id, req.body);
+    const episode = await episodeModel.getById(req.params.id);
     if (!episode) {
       return res.status(404).json({ success: false, message: 'Episode not found' });
     }
+    if (req.userType === 'author' && episode.author_id !== req.author.id) {
+      return res.status(403).json({ success: false, message: 'You can only edit your own episodes' });
+    }
+    const updated = await episodeModel.update(req.params.id, req.body);
     await logActivity(req.admin.id, 'update', 'episode', req.params.id, req.body);
-    res.json({ success: true, data: episode });
+    res.json({ success: true, data: updated });
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });
   }
@@ -56,6 +76,13 @@ const update = async (req, res) => {
 
 const remove = async (req, res) => {
   try {
+    const episode = await episodeModel.getById(req.params.id);
+    if (!episode) {
+      return res.status(404).json({ success: false, message: 'Episode not found' });
+    }
+    if (req.userType === 'author' && episode.author_id !== req.author.id) {
+      return res.status(403).json({ success: false, message: 'You can only delete your own episodes' });
+    }
     await episodeModel.remove(req.params.id);
     await logActivity(req.admin.id, 'delete', 'episode', req.params.id, {});
     res.json({ success: true, message: 'Episode deleted' });
@@ -64,4 +91,4 @@ const remove = async (req, res) => {
   }
 };
 
-module.exports = { getAll, getAllPublic, getById, create, update, remove };
+module.exports = { getAll, getAllPublic, getById, getMyEpisodes, create, update, remove };

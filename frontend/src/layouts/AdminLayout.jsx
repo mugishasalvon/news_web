@@ -1,10 +1,10 @@
 import { useState } from 'react';
 import { Link as RouterLink, NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { LogOut, Menu, X, ShieldAlert, LayoutDashboard, Newspaper, Users, User, Image, BarChart3, Settings, AlertTriangle, Link, Tag, FolderOpen, BookOpen, Film } from 'lucide-react';
+import { LogOut, Menu, X, ShieldAlert, LayoutDashboard, Newspaper, Users, User, Image, BarChart3, Settings, AlertTriangle, Link, Tag, FolderOpen, BookOpen, Film, Activity } from 'lucide-react';
 
 const AdminLayout = () => {
-  const { user, logout } = useAuth();
+  const { user, userType, logout } = useAuth();
   const navigate = useNavigate();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [logoutError, setLogoutError] = useState('');
@@ -13,29 +13,40 @@ const AdminLayout = () => {
     setLogoutError('');
     try {
       await logout();
-      navigate('/admin/login', { replace: true });
+      navigate(userType === 'author' ? '/author/login' : '/admin/login', { replace: true });
     } catch (error) {
       setLogoutError(error.response?.data?.message || 'Sign out failed');
     }
   };
 
   const sidebarItems = [
-    { icon: LayoutDashboard, label: 'Dashboard', href: '/admin/dashboard' },
-    { icon: LayoutDashboard, label: 'Homepage', href: '/admin/homepage' },
-    { icon: User, label: 'Profile', href: '/admin/profile' },
-    { icon: Newspaper, label: 'News', href: '/admin/news' },
-    { icon: FolderOpen, label: 'Categories', href: '/admin/categories' },
-    { icon: BookOpen, label: 'Stories', href: '/admin/stories' },
-    { icon: Film, label: 'Episodes', href: '/admin/episodes' },
-    { icon: Users, label: 'Authors', href: '/admin/authors' },
-    { icon: Image, label: 'Media Library', href: '/admin/media' },
-    { icon: BarChart3, label: 'Analytics', href: '/admin/analytics' },
-    { icon: AlertTriangle, label: 'Breaking News', href: '/admin/breaking' },
-    { icon: ShieldAlert, label: 'Comments', href: '/admin/comments' },
-    { icon: Link, label: 'Advertisements', href: '/admin/ads' },
-    { icon: Tag, label: 'Tags', href: '/admin/tags' },
-    { icon: Settings, label: 'Settings', href: '/admin/settings' },
+    { icon: LayoutDashboard, label: 'Dashboard', href: '/admin/dashboard', roles: [] },
+    { icon: LayoutDashboard, label: 'Homepage', href: '/admin/homepage', roles: [] },
+    { icon: User, label: 'Profile', href: '/admin/profile', roles: [] },
+    { icon: Newspaper, label: 'News', href: '/admin/news', roles: ['author:news', 'author:full'] },
+    { icon: FolderOpen, label: 'Categories', href: '/admin/categories', roles: ['admin'] },
+    { icon: BookOpen, label: 'Stories', href: '/admin/stories', roles: ['author:stories_episodes', 'author:full'] },
+    { icon: Film, label: 'Episodes', href: '/admin/episodes', roles: ['author:stories_episodes', 'author:full'] },
+    { icon: Users, label: 'Authors', href: '/admin/authors', roles: ['admin'] },
+    { icon: Activity, label: 'Author Activity', href: '/admin/author-activity', roles: ['admin'] },
+    { icon: Image, label: 'Media Library', href: '/admin/media', roles: [] },
+    { icon: BarChart3, label: 'Analytics', href: '/admin/analytics', roles: ['admin'] },
+    { icon: AlertTriangle, label: 'Breaking News', href: '/admin/breaking', roles: ['admin'] },
+    { icon: ShieldAlert, label: 'Comments', href: '/admin/comments', roles: ['admin'] },
+    { icon: Link, label: 'Advertisements', href: '/admin/ads', roles: ['admin'] },
+    { icon: Tag, label: 'Tags', href: '/admin/tags', roles: ['admin'] },
+    { icon: Settings, label: 'Settings', href: '/admin/settings', roles: [] },
   ];
+
+  const visibleItems = sidebarItems.filter((item) => {
+    if (!item.roles || item.roles.length === 0) return true;
+    if (userType === 'admin') return true;
+    if (userType === 'author') {
+      if (item.roles.includes('author')) return true;
+      if (item.roles.includes(`author:${user?.role}`)) return true;
+    }
+    return false;
+  });
 
   return (
     <div className="flex h-screen bg-gray-50">
@@ -54,7 +65,7 @@ const AdminLayout = () => {
           </RouterLink>
         </div>
         <nav className="flex-1 px-4 space-y-1">
-          {sidebarItems.map((item) => (
+          {visibleItems.map((item) => (
             <NavLink
               key={item.label}
               to={item.href}

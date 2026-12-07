@@ -7,6 +7,9 @@ module.exports = (req, res, next) => {
   }
   try {
     const decoded = jwt.verify(token, process.env.JWT_SECRET || 'change_this_secret_in_production');
+    if (decoded.type === 'author') {
+      return res.status(403).json({ success: false, message: 'Admin access required' });
+    }
     req.admin = { id: decoded.id, email: decoded.email };
     next();
   } catch (err) {

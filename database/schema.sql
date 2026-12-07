@@ -56,6 +56,7 @@ CREATE TABLE authors (
   id INT UNSIGNED NOT NULL AUTO_INCREMENT,
   name VARCHAR(100) NOT NULL,
   email VARCHAR(150) NOT NULL UNIQUE,
+  password_hash VARCHAR(255),
   bio TEXT,
   avatar VARCHAR(255),
   position VARCHAR(100),
@@ -65,14 +66,17 @@ CREATE TABLE authors (
   linkedin_url VARCHAR(255),
   youtube_url VARCHAR(255),
   is_active TINYINT(1) NOT NULL DEFAULT 1,
+  role ENUM('news','stories_episodes','full') NOT NULL DEFAULT 'news',
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
-  INDEX idx_is_active (is_active)
+  INDEX idx_is_active (is_active),
+  INDEX idx_role (role)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE stories (
   id INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  author_id INT UNSIGNED NULL,
   category_id INT UNSIGNED NULL,
   title VARCHAR(255) NOT NULL,
   slug VARCHAR(255) NOT NULL UNIQUE,
@@ -88,9 +92,11 @@ CREATE TABLE stories (
   updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
   INDEX idx_stories_category (category_id),
+  INDEX idx_stories_author (author_id),
   INDEX idx_stories_status (status),
   INDEX idx_stories_slug (slug),
-  CONSTRAINT fk_stories_category FOREIGN KEY (category_id) REFERENCES categories (id) ON DELETE SET NULL ON UPDATE CASCADE
+  CONSTRAINT fk_stories_category FOREIGN KEY (category_id) REFERENCES categories (id) ON DELETE SET NULL ON UPDATE CASCADE,
+  CONSTRAINT fk_stories_author FOREIGN KEY (author_id) REFERENCES authors (id) ON DELETE SET NULL ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE seasons (
@@ -118,6 +124,7 @@ CREATE TABLE seasons (
 
 CREATE TABLE episodes (
   id INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  author_id INT UNSIGNED NULL,
   season_id INT UNSIGNED NULL,
   story_id INT UNSIGNED NULL,
   episode_number INT UNSIGNED NOT NULL,
@@ -141,9 +148,11 @@ CREATE TABLE episodes (
   UNIQUE INDEX uk_episodes_season_number (season_id, episode_number),
   INDEX idx_episodes_season (season_id),
   INDEX idx_episodes_story (story_id),
+  INDEX idx_episodes_author (author_id),
   INDEX idx_episodes_status (status),
   CONSTRAINT fk_episodes_season FOREIGN KEY (season_id) REFERENCES seasons (id) ON DELETE SET NULL ON UPDATE CASCADE,
-  CONSTRAINT fk_episodes_story FOREIGN KEY (story_id) REFERENCES stories (id) ON DELETE SET NULL ON UPDATE CASCADE
+  CONSTRAINT fk_episodes_story FOREIGN KEY (story_id) REFERENCES stories (id) ON DELETE SET NULL ON UPDATE CASCADE,
+  CONSTRAINT fk_episodes_author FOREIGN KEY (author_id) REFERENCES authors (id) ON DELETE SET NULL ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE tags (
@@ -294,6 +303,7 @@ CREATE TABLE website_settings (
 CREATE TABLE activity_logs (
   id INT UNSIGNED NOT NULL AUTO_INCREMENT,
   admin_id INT UNSIGNED NULL,
+  author_id INT UNSIGNED NULL,
   action VARCHAR(100) NOT NULL,
   entity_type VARCHAR(50) NOT NULL,
   entity_id INT UNSIGNED,
@@ -301,8 +311,10 @@ CREATE TABLE activity_logs (
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
   INDEX idx_activity_admin (admin_id),
+  INDEX idx_activity_author (author_id),
   INDEX idx_activity_created (created_at),
-  CONSTRAINT fk_activity_admin FOREIGN KEY (admin_id) REFERENCES admins (id) ON DELETE SET NULL ON UPDATE CASCADE
+  CONSTRAINT fk_activity_admin FOREIGN KEY (admin_id) REFERENCES admins (id) ON DELETE SET NULL ON UPDATE CASCADE,
+  CONSTRAINT fk_activity_author FOREIGN KEY (author_id) REFERENCES authors (id) ON DELETE SET NULL ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE media_files (
