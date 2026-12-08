@@ -88,9 +88,10 @@ const ArticleDetails = () => {
           </div>
         )}
         <div className="flex items-center gap-4 text-sm text-gray-500 mb-8 border-b border-gray-200 pb-4">
-          <span className="flex items-center gap-1">
-            <Link to={`/author/${article.author_id}`} className="font-medium text-slate-900 hover:text-brand-700">
-              {article.author_name}
+          <span className="flex items-center gap-2">
+            <Link to={`/author/${article.author_id}`} className="flex items-center gap-2 hover:text-brand-700 transition">
+              <img src={article.author_avatar || '/images/default-author.png'} alt={article.author_name} className="h-6 w-6 rounded-full object-cover border border-gray-200" />
+              <span className="font-medium text-slate-900">{article.author_name}</span>
             </Link>
           </span>
           <span>{date}</span>

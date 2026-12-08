@@ -14,7 +14,7 @@ const getAll = async ({ page = 1, limit = 10, status = 'published' }) => {
   const total = countRows[0].total;
 
   const sql = `
-    SELECT n.*, c.name AS category_name, c.slug AS category_slug, a.name AS author_name
+    SELECT n.*, c.name AS category_name, c.slug AS category_slug, a.name AS author_name, a.avatar AS author_avatar
     FROM news n
     JOIN categories c ON n.category_id = c.id
     JOIN authors a ON n.author_id = a.id
@@ -88,7 +88,7 @@ const getAllAdmin = async ({
   );
   const total = countRows[0].total;
   const sql = `
-    SELECT n.*, c.name AS category_name, c.slug AS category_slug, a.name AS author_name
+    SELECT n.*, c.name AS category_name, c.slug AS category_slug, a.name AS author_name, a.avatar AS author_avatar
     FROM news n
     JOIN categories c ON n.category_id = c.id
     JOIN authors a ON n.author_id = a.id
@@ -277,7 +277,7 @@ const publishDueScheduled = async () => {
 
 const getFeatured = async (limit = 5) => {
   const sql = `
-    SELECT n.*, c.name AS category_name, c.slug AS category_slug, a.name AS author_name
+    SELECT n.*, c.name AS category_name, c.slug AS category_slug, a.name AS author_name, a.avatar AS author_avatar
     FROM news n
     JOIN categories c ON n.category_id = c.id
     JOIN authors a ON n.author_id = a.id
@@ -318,7 +318,7 @@ const search = async ({ q, category, tag, page = 1, limit = 10 }) => {
   const total = countRows[0].total;
 
   const sql = `
-    SELECT DISTINCT n.*, c.name AS category_name, c.slug AS category_slug, a.name AS author_name
+    SELECT DISTINCT n.*, c.name AS category_name, c.slug AS category_slug, a.name AS author_name, a.avatar AS author_avatar
     FROM news n
     JOIN categories c ON n.category_id = c.id
     JOIN authors a ON n.author_id = a.id

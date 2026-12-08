@@ -179,7 +179,17 @@ const Stories = () => {
             ) : stories.map((story) => (
               <tr key={story.id} className="border-b border-gray-100">
                 <td className="px-4 py-3 text-sm font-medium text-gray-800">{story.title}</td>
-                <td className="px-4 py-3 text-sm text-gray-600">{story.author_name || '—'}</td>
+                <td className="px-4 py-3 text-sm text-gray-600">
+                  <a
+                    href={`/author/${story.author_id}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center gap-2 hover:text-brand-600 text-gray-600 font-medium"
+                  >
+                    <img src={story.author_avatar || '/images/default-author.png'} alt={story.author_name} className="h-5 w-5 rounded-full object-cover border border-gray-200" />
+                    <span>{story.author_name || '—'}</span>
+                  </a>
+                </td>
                 <td className="px-4 py-3 text-sm text-gray-600">{story.status}</td>
                 <td className="px-4 py-3 text-sm text-gray-600">{story.sort_order}</td>
                 <td className="space-x-3 px-4 py-3 text-right">
@@ -191,7 +201,7 @@ const Stories = () => {
                 </td>
               </tr>
             ))}
-            {!loading && !stories.length && <tr><td colSpan="4" className="px-4 py-8 text-center text-sm text-gray-500">No stories found.</td></tr>}
+            {!loading && !stories.length && <tr><td colSpan="5" className="px-4 py-8 text-center text-sm text-gray-500">No stories found.</td></tr>}
           </tbody>
         </table>
       </div>

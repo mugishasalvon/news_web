@@ -16,7 +16,7 @@ const getAll = async ({ category_id, status, author_id } = {}) => {
     params.push(author_id);
   }
   const [rows] = await pool.query(
-    `SELECT s.*, a.name AS author_name, a.email AS author_email,
+    `    SELECT s.*, a.name AS author_name, a.email AS author_email, a.avatar AS author_avatar,
       s.thumbnail AS featured_image, 
       s.thumbnail_position_x, 
       s.thumbnail_position_y,
@@ -35,7 +35,7 @@ const getAll = async ({ category_id, status, author_id } = {}) => {
 
 const getById = async (id) => {
   const [rows] = await pool.query(
-    `SELECT s.*, a.name AS author_name, a.email AS author_email,
+    `    SELECT s.*, a.name AS author_name, a.email AS author_email, a.avatar AS author_avatar,
       s.thumbnail AS featured_image, 
       s.thumbnail_position_x, 
       s.thumbnail_position_y,

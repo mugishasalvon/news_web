@@ -13,7 +13,7 @@ const AdminLayout = () => {
     setLogoutError('');
     try {
       await logout();
-      navigate(userType === 'author' ? '/author/login' : '/admin/login', { replace: true });
+      navigate('/', { replace: true });
     } catch (error) {
       setLogoutError(error.response?.data?.message || 'Sign out failed');
     }

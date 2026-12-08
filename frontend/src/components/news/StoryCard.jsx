@@ -1,8 +1,15 @@
-import { Link } from 'react-router-dom';
-import { PlayCircle, Calendar } from 'lucide-react';
+import { Link, useNavigate } from 'react-router-dom';
+import { PlayCircle, Calendar, User } from 'lucide-react';
 
 const StoryCard = ({ story }) => {
+  const navigate = useNavigate();
   const episodeCount = story.episodes_count || 0;
+  const authorAvatar = story.author_avatar || '/images/default-author.png';
+
+  const goToAuthor = (e) => {
+    e.stopPropagation();
+    navigate(`/author/${story.author_id}`);
+  };
 
   return (
     <Link
@@ -43,6 +50,12 @@ const StoryCard = ({ story }) => {
           <h3 className="text-xl font-bold text-slate-900 group-hover:text-brand-600 transition-colors line-clamp-2 mb-3 flex-1">
             {story.title}
           </h3>
+          {story.author_name && (
+            <div onClick={goToAuthor} className="flex items-center gap-2 cursor-pointer text-xs text-gray-600 hover:text-brand-600 mb-3">
+              <img src={authorAvatar} alt={story.author_name} className="h-5 w-5 rounded-full object-cover border border-gray-200" />
+              <span className="font-medium">{story.author_name}</span>
+            </div>
+          )}
           {story.description && (
             <p className="text-gray-600 text-sm line-clamp-3 mb-4 flex-1">
               {story.description}

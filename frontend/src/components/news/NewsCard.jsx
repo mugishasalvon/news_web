@@ -1,9 +1,10 @@
 import { Link } from 'react-router-dom';
-import { Clock, User } from 'lucide-react';
+import { Clock } from 'lucide-react';
 
 const NewsCard = ({ article, className = '' }) => {
   const date = new Date(article.published_at).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
   const readingTime = Math.ceil((article.content || '').split(' ').length / 200) || 1;
+  const authorAvatar = article.author_avatar || '/images/default-author.png';
 
   return (
     <article className={`group ${className}`}>
@@ -33,9 +34,10 @@ const NewsCard = ({ article, className = '' }) => {
         <h3 className="text-lg font-bold text-slate-900 group-hover:text-brand-600 transition leading-tight">{article.title}</h3>
       </Link>
       <div className="flex items-center gap-4 text-xs text-gray-500 mt-2">
-        <span className="flex items-center gap-1">
-          <User className="h-4 w-4" /> {article.author_name}
-        </span>
+        <Link to={`/author/${article.author_id}`} className="flex items-center gap-2 hover:text-brand-600 transition text-gray-600 font-medium">
+          <img src={authorAvatar} alt={article.author_name} className="h-5 w-5 rounded-full object-cover border border-gray-200" />
+          <span>{article.author_name}</span>
+        </Link>
         <span className="flex items-center gap-1">
           <Clock className="h-4 w-4" /> {date} • {readingTime} min read
         </span>
