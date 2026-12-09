@@ -6,7 +6,7 @@ import CategoryNav from '../components/layout/CategoryNav';
 
 const PublicLayout = () => {
   return (
-    <div className="min-h-screen flex flex-col">
+    <div className="layout-shell min-h-screen min-w-0 flex flex-col">
       <TopNav />
       <BreakingBar />
       <CategoryNav />

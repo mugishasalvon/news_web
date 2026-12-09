@@ -1,6 +1,9 @@
 import { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import api from '../../services/api';
+import { useLanguage } from '../../context/LanguageContext';
+import useGoogleTranslation from '../../hooks/useGoogleTranslation';
+import GoogleTranslateButton from '../../components/public/GoogleTranslateButton';
 
 const ArticleDetails = () => {
   const { slug } = useParams();
@@ -12,6 +15,7 @@ const ArticleDetails = () => {
   const [commentError, setCommentError] = useState('');
   const [commentMessage, setCommentMessage] = useState('');
   const [shareMessage, setShareMessage] = useState('');
+  const { lang } = useLanguage();
 
   useEffect(() => {
     const load = async () => {
@@ -33,6 +37,13 @@ const ArticleDetails = () => {
     };
     load();
   }, [slug]);
+
+  const translation = useGoogleTranslation({
+    title: { text: article?.title || '' },
+    subtitle: { text: article?.subtitle || '' },
+    content: { text: article?.content || '', format: 'html' },
+  }, lang);
+  const translated = translation.translated || {};
 
   if (loading) return <div className="max-w-3xl mx-auto px-4 py-12 animate-pulse h-96 bg-gray-200 rounded-2xl" />;
   if (!article) return <div className="max-w-3xl mx-auto px-4 py-12 text-center">Article not found</div>;
@@ -77,11 +88,14 @@ const ArticleDetails = () => {
         <span className="text-sm text-slate-900">{article.title}</span>
       </nav>
       <article className="mb-8">
+        <div className="mb-6">
+          <GoogleTranslateButton {...translation} onClick={translation.translate} />
+        </div>
         <div className="flex items-center gap-2 text-xs text-brand-600 font-semibold mb-2 uppercase tracking-wider">
           {article.category_name}
         </div>
-        <h1 className="text-4xl md:text-5xl font-bold text-slate-900 mb-6 leading-tight">{article.title}</h1>
-        {article.subtitle && <p className="text-lg text-gray-600 mb-6 italic">{article.subtitle}</p>}
+        <h1 className="text-4xl md:text-5xl font-bold text-slate-900 mb-6 leading-tight">{translated.title || article.title}</h1>
+        {article.subtitle && <p className="text-lg text-gray-600 mb-6 italic">{translated.subtitle || article.subtitle}</p>}
         {article.featured_image && (
           <div className="mb-6 flex w-full justify-center overflow-hidden rounded-xl bg-gray-100">
             <img src={article.featured_image} alt={article.title} className="block h-auto max-h-[70vh] w-full object-contain" />
@@ -106,7 +120,7 @@ const ArticleDetails = () => {
             ))}
           </div>
         )}
-        <div className="prose prose-lg max-w-none text-gray-800 [&_img]:mx-auto [&_img]:rounded-lg" dangerouslySetInnerHTML={{ __html: article.content }} />
+        <div className="prose prose-lg max-w-none text-gray-800 [&_img]:mx-auto [&_img]:rounded-lg" dangerouslySetInnerHTML={{ __html: translated.content || article.content }} />
         <div className="mt-8 flex flex-wrap items-center gap-2">
           <span className="mr-1 text-sm font-medium text-gray-600">Share:</span>
           <a

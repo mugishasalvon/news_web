@@ -3,11 +3,11 @@ import { Link } from 'react-router-dom';
 const Footer = () => (
   <footer className="bg-slate-900 text-slate-300 border-t border-slate-800 py-8">
     <div className="max-w-7xl mx-auto px-4">
-      <div className="flex flex-col lg:flex-row gap-8 border-b border-slate-800 pb-8 mb-8">
+      <div className="flex min-w-0 flex-col gap-8 border-b border-slate-800 pb-8 mb-8 lg:flex-row">
         <Link to="/" aria-label="INTEGO NEWS home" className="inline-flex items-center">
           <img src="/intego-news-logo.png" alt="INTEGO NEWS" className="h-9 w-auto" />
         </Link>
-        <div className="flex gap-6">
+        <div className="flex flex-wrap gap-6">
           <a href="#" className="text-slate-400 hover:text-brand-500 transition">Facebook</a>
           <a href="#" className="text-slate-400 hover:text-brand-500 transition">Twitter</a>
           <a href="#" className="text-slate-400 hover:text-brand-500 transition">Instagram</a>

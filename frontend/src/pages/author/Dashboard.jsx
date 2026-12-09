@@ -3,6 +3,7 @@ import { useNavigate, Link } from 'react-router-dom';
 import { useAuthorAuth } from '../../context/AuthorAuthContext';
 import api from '../../services/api';
 import { LogOut, Newspaper, Activity, User, Mail, LayoutDashboard } from 'lucide-react';
+import ConfirmationMessageCard from '../../components/dashboard/ConfirmationMessageCard';
 
 const AuthorDashboard = () => {
   const { author, logout } = useAuthorAuth();
@@ -41,8 +42,6 @@ const AuthorDashboard = () => {
   }, [author]);
 
   if (loading) return <div className="p-6 animate-pulse bg-gray-200 rounded-xl h-64" />;
-  if (error) return <div className="p-6 text-center text-red-600">{error}</div>;
-
   return (
     <div className="flex h-screen bg-gray-50">
       <aside className="hidden w-64 flex-col bg-slate-900 text-white md:flex">
@@ -86,6 +85,9 @@ const AuthorDashboard = () => {
           </div>
         </header>
         <main className="flex-1 overflow-y-auto p-6">
+          <div className="mb-6">
+            <ConfirmationMessageCard message="" error={error} onDismiss={() => setError('')} />
+          </div>
           <div className="grid gap-6 mb-6">
             <div className="rounded-xl border border-gray-200 bg-white p-6">
               <h2 className="text-sm font-medium text-gray-500 uppercase tracking-wider mb-3">Author</h2>

@@ -1,11 +1,13 @@
 import { useState } from 'react';
-import { Link as RouterLink, NavLink, Outlet, useNavigate } from 'react-router-dom';
+import { Link as RouterLink, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { LogOut, Menu, X, ShieldAlert, LayoutDashboard, Newspaper, Users, User, Image, BarChart3, Settings, AlertTriangle, Link, Tag, FolderOpen, BookOpen, Film, Activity } from 'lucide-react';
+import ConfirmationMessageCard from '../components/dashboard/ConfirmationMessageCard';
 
 const AdminLayout = () => {
   const { user, userType, logout } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [logoutError, setLogoutError] = useState('');
 
@@ -109,6 +111,11 @@ const AdminLayout = () => {
           </div>
         </header>
         <main className="flex-1 overflow-y-auto p-6">
+          {location.pathname !== '/admin/dashboard' && (
+            <div className="mb-6">
+              <ConfirmationMessageCard />
+            </div>
+          )}
           <Outlet />
         </main>
       </div>

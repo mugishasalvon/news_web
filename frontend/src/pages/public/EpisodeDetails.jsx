@@ -1,6 +1,9 @@
 import { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import api from '../../services/api';
+import { useLanguage } from '../../context/LanguageContext';
+import useGoogleTranslation from '../../hooks/useGoogleTranslation';
+import GoogleTranslateButton from '../../components/public/GoogleTranslateButton';
 
 const EpisodeDetails = () => {
   const { slug } = useParams();
@@ -8,6 +11,7 @@ const EpisodeDetails = () => {
   const [story, setStory] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const { lang } = useLanguage();
 
   useEffect(() => {
     const load = async () => {
@@ -35,6 +39,13 @@ const EpisodeDetails = () => {
     };
     load();
   }, [slug]);
+
+  const translation = useGoogleTranslation({
+    title: { text: episode?.title || '' },
+    description: { text: episode?.description || '' },
+    content: { text: episode?.content || '', format: 'html' },
+  }, lang);
+  const translated = translation.translated || {};
 
   if (loading) return <div className="max-w-3xl mx-auto px-4 py-12 animate-pulse h-96 bg-gray-200 rounded-2xl" />;
   if (error) return <div className="max-w-3xl mx-auto px-4 py-12 text-center text-red-600">{error}</div>;
@@ -68,11 +79,14 @@ const EpisodeDetails = () => {
       </nav>
 
       <article className="mb-8">
+        <div className="mb-6">
+          <GoogleTranslateButton {...translation} onClick={translation.translate} />
+        </div>
         <div className="flex items-center gap-2 text-xs text-brand-600 font-semibold mb-2 uppercase tracking-wider">
           Episode {episode.episode_number}
         </div>
-        <h1 className="text-4xl md:text-5xl font-bold text-slate-900 mb-6 leading-tight">{episode.title}</h1>
-        {episode.description && <p className="text-lg text-gray-600 mb-6 italic">{episode.description}</p>}
+        <h1 className="text-4xl md:text-5xl font-bold text-slate-900 mb-6 leading-tight">{translated.title || episode.title}</h1>
+        {episode.description && <p className="text-lg text-gray-600 mb-6 italic">{translated.description || episode.description}</p>}
         {episode.thumbnail && (
           <div className="mb-6 flex w-full justify-center overflow-hidden rounded-xl bg-gray-100">
             <img src={episode.thumbnail} alt={episode.title} className="block h-auto max-h-[50vh] w-full object-cover" />
@@ -85,7 +99,7 @@ const EpisodeDetails = () => {
           <span>{date}</span>
           <span>• {readingTime} min read</span>
         </div>
-        <div className="prose prose-lg max-w-none text-gray-800 [&_img]:mx-auto [&_img]:rounded-lg" dangerouslySetInnerHTML={{ __html: episode.content }} />
+        <div className="prose prose-lg max-w-none text-gray-800 [&_img]:mx-auto [&_img]:rounded-lg" dangerouslySetInnerHTML={{ __html: translated.content || episode.content }} />
         <div className="mt-8 flex flex-wrap items-center gap-2">
           <span className="mr-1 text-sm font-medium text-gray-600">Share:</span>
           <a

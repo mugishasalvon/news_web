@@ -14,12 +14,12 @@ const TopNav = () => {
 
   return (
     <header className="sticky top-0 z-50 bg-white/80 dark:bg-slate-950/80 backdrop-blur border-b border-gray-200 dark:border-slate-700">
-      <div className="flex items-center justify-between px-4 py-3">
-        <div className="flex items-center gap-8">
+      <div className="flex min-w-0 items-center justify-between gap-3 px-4 py-3">
+        <div className="flex min-w-0 items-center gap-4 lg:gap-8">
           <Link to="/" aria-label="INTEGO NEWS home" className="flex shrink-0 items-center rounded-md bg-slate-950 dark:bg-slate-900 px-2 py-1">
             <img src="/intego-news-logo.png" alt="INTEGO NEWS" className="h-8 w-auto md:h-9" />
           </Link>
-          <nav className="hidden md:flex items-center gap-6 text-sm font-medium">
+          <nav className="hidden min-w-0 md:flex items-center gap-4 lg:gap-6 text-sm font-medium">
             <Link to="/" className="text-slate-600 dark:text-slate-300 hover:text-brand-600 transition">{t('home')}</Link>
             <Link to="/articles" className="text-slate-600 dark:text-slate-300 hover:text-brand-600 transition">{t('articles')}</Link>
             <Link to="/stories" className="text-slate-600 dark:text-slate-300 hover:text-brand-600 transition">{t('stories')}</Link>
@@ -28,7 +28,7 @@ const TopNav = () => {
             <Link to="/trending" className="text-slate-600 dark:text-slate-300 hover:text-brand-600 transition">{t('trending')}</Link>
           </nav>
         </div>
-        <div className="flex items-center gap-4">
+        <div className="flex shrink-0 items-center gap-2 sm:gap-4">
           <button className="hidden sm:flex items-center gap-2 px-3 py-2 text-sm rounded-full border border-gray-200 dark:border-slate-700 hover:bg-gray-100 dark:hover:bg-slate-800 transition" onClick={toggleTheme}>
             {dark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
             <span className="text-slate-600 dark:text-slate-300">{dark ? t('light') : t('dark')}</span>

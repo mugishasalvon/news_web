@@ -19,9 +19,9 @@ const CategoryNav = () => {
 
   return (
     <nav aria-label="News categories" className="sticky top-20 z-20 border-b border-gray-200 dark:border-slate-700 bg-white/90 dark:bg-slate-950/90 backdrop-blur-sm shadow-sm dark:shadow-none">
-      <div className="max-w-7xl mx-auto px-4 py-2">
+      <div className="max-w-7xl mx-auto min-w-0 px-4 py-2">
         {error && <p role="alert" className="py-2 text-sm text-red-600">{error}</p>}
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+        <div className="horizontal-scroll flex min-w-0 snap-x snap-mandatory items-center gap-x-4 overflow-x-auto sm:flex-wrap sm:overflow-visible">
           <Link
             to="/stories"
             aria-current={location.pathname === '/stories' ? 'page' : undefined}

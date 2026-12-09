@@ -53,6 +53,7 @@
     color: hsl(var(--foreground));
     font-family: 'Inter', system-ui, sans-serif;
     transition: background-color 0.2s ease, color 0.2s ease;
+    overflow-x: hidden;
   }
 }
 
@@ -65,6 +66,37 @@
     display: flex;
     gap: 1rem;
     animation: marquee 25s linear infinite;
+  }
+
+  /* Preserve the site's horizontal structure on narrow screens without allowing
+     long headlines, tables, or rich-text media to widen the viewport. */
+  .layout-shell,
+  .layout-shell > * {
+    min-width: 0;
+  }
+
+  .horizontal-scroll {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  .horizontal-scroll::-webkit-scrollbar {
+    display: none;
+  }
+
+  .prose {
+    overflow-wrap: anywhere;
+  }
+
+  .prose img {
+    max-width: 100%;
+    height: auto;
+  }
+
+  .prose table {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
   }
 }
 

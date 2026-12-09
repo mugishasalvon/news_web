@@ -4,6 +4,7 @@ import api from '../../services/api';
 import { useAuth } from '../../context/AuthContext';
 import { useLanguage } from '../../context/LanguageContext';
 import ConfirmDialog from '../../components/admin/ConfirmDialog';
+import ConfirmationMessageCard from '../../components/dashboard/ConfirmationMessageCard';
 
 const getGreetingKey = () => {
   const hour = new Date().getHours();
@@ -105,8 +106,6 @@ const getGreetingKey = () => {
   };
 
   if (loading) return <div className="p-6 animate-pulse bg-gray-200 rounded-xl h-64" />;
-  if (error) return <div className="p-6 text-center text-red-600">{error}</div>;
-
   if (isAuthor) {
     const roleLabel = role === 'news' ? 'News' : role === 'stories_episodes' ? 'Stories & Episodes' : 'Full Access';
     return (
@@ -120,8 +119,7 @@ const getGreetingKey = () => {
             Role: {roleLabel}
           </span>
         </div>
-        {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
-        {message && <p role="status" className="text-sm text-green-700">{message}</p>}
+        <ConfirmationMessageCard message={message} error={error} onDismiss={() => { setMessage(''); setError(''); }} />
         <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
           <div className="rounded-xl border border-gray-200 bg-white p-5">
             <p className="text-sm text-gray-500">Your Articles</p>
@@ -309,6 +307,7 @@ const getGreetingKey = () => {
         </div>
         {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
       </div>
+      <ConfirmationMessageCard message={message} error={error} onDismiss={() => { setMessage(''); setError(''); }} />
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-5">
         {[
           ['Published Articles', stats.publishedNews],

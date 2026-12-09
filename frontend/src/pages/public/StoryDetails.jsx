@@ -2,6 +2,9 @@ import { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { Clock, PlayCircle, Calendar, BookOpen } from 'lucide-react';
 import api from '../../services/api';
+import { useLanguage } from '../../context/LanguageContext';
+import useGoogleTranslation from '../../hooks/useGoogleTranslation';
+import GoogleTranslateButton from '../../components/public/GoogleTranslateButton';
 
 const StoryDetails = () => {
   const { slug } = useParams();
@@ -9,6 +12,7 @@ const StoryDetails = () => {
   const [episodes, setEpisodes] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const { lang } = useLanguage();
 
   useEffect(() => {
     const load = async () => {
@@ -39,6 +43,12 @@ const StoryDetails = () => {
     load();
   }, [slug]);
 
+  const translation = useGoogleTranslation({
+    title: { text: story?.title || '' },
+    description: { text: story?.description || '' },
+  }, lang);
+  const translated = translation.translated || {};
+
   if (loading) return <div className="max-w-7xl mx-auto px-4 py-12 animate-pulse h-96 bg-gray-200 rounded-2xl" />;
   if (error) return <div className="max-w-7xl mx-auto px-4 py-12 text-center text-red-600">{error}</div>;
   if (!story) return <div className="max-w-7xl mx-auto px-4 py-12 text-center">Story not found</div>;
@@ -58,15 +68,16 @@ const StoryDetails = () => {
         <main className="lg:col-span-8 space-y-10">
           {/* Story Hero */}
           <header className="space-y-6">
+            <GoogleTranslateButton {...translation} onClick={translation.translate} />
             <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-brand-600 bg-brand-50 px-3 py-1 rounded-full uppercase tracking-wider">
               Story
             </span>
             <h1 className="text-4xl md:text-5xl font-bold text-slate-900 leading-tight">
-              {story.title}
+              {translated.title || story.title}
             </h1>
             {story.description && (
               <p className="text-xl text-gray-600 leading-relaxed max-w-3xl italic border-l-4 border-brand-500 pl-6">
-                {story.description}
+                {translated.description || story.description}
               </p>
             )}
             {story.thumbnail && (

@@ -26,6 +26,7 @@ const analyticsRoutes = require('./routes/analyticsRoutes');
 const settingsRoutes = require('./routes/settingsRoutes');
 const breakingRoutes = require('./routes/breakingRoutes');
 const homepageRoutes = require('./routes/homepageRoutes');
+const translationRoutes = require('./routes/translationRoutes');
 
 const app = express();
 
@@ -73,6 +74,7 @@ app.use('/api/admin/settings', settingsRoutes);
 app.use('/api/admin/breaking', breakingRoutes);
 app.use('/api/homepage', homepageRoutes.publicRouter);
 app.use('/api/admin/homepage', homepageRoutes.adminRouter);
+app.use('/api/translate', translationRoutes);
 
 app.use((req, res) => {
   res.status(404).json({ success: false, message: 'Not found' });
