@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import api from '../../services/api';
+import ConfirmDialog from '../../components/admin/ConfirmDialog';
 
 const ManageNews = () => {
   const [articles, setArticles] = useState([]);
@@ -21,6 +22,11 @@ const ManageNews = () => {
     to_date: '',
     sort: 'updated',
   });
+  const [confirmOpen, setConfirmOpen] = useState(false);
+  const [confirmTarget, setConfirmTarget] = useState(null);
+  const [confirmAction, setConfirmAction] = useState('delete');
+  const [confirming, setConfirming] = useState(false);
+  const [message, setMessage] = useState('');
 
   useEffect(() => {
     let active = true;
@@ -66,25 +72,37 @@ const ManageNews = () => {
     setPage(1);
   };
 
-  const handleDelete = async (article) => {
-    if (!confirm(`Move "${article.title}" to the recycle bin?`)) return;
+  const handleDelete = (article) => {
     setError('');
-    try {
-      await api.delete(`/news/${article.id}`);
-      setRefreshKey((current) => current + 1);
-    } catch (err) {
-      setError(err.response?.data?.message || 'Delete failed');
-    }
+    setConfirmTarget(article);
+    setConfirmAction('delete');
+    setConfirmOpen(true);
   };
 
-  const handleTransition = async (article, action) => {
-    if (action === 'publish' && !confirm(`Publish "${article.title}" now?`)) return;
+  const handleTransition = (article, action) => {
     setError('');
+    setConfirmTarget(article);
+    setConfirmAction(action);
+    setConfirmOpen(true);
+  };
+
+  const handleConfirmAction = async () => {
+    if (!confirmTarget) return;
+    setConfirming(true);
     try {
-      await api.patch(`/news/admin/${article.id}/${action}`);
+      if (confirmAction === 'delete') {
+        await api.delete(`/news/${confirmTarget.id}`);
+      } else {
+        await api.patch(`/news/admin/${confirmTarget.id}/${confirmAction}`);
+      }
       setRefreshKey((current) => current + 1);
+      setMessage(`${confirmAction.charAt(0).toUpperCase() + confirmAction.slice(1)} completed`);
     } catch (err) {
-      setError(err.response?.data?.message || `Failed to ${action} article`);
+      setError(err.response?.data?.message || `Failed to ${confirmAction} article`);
+    } finally {
+      setConfirmOpen(false);
+      setConfirmTarget(null);
+      setConfirming(false);
     }
   };
 
@@ -265,6 +283,18 @@ const ManageNews = () => {
           Next
         </button>
       </div>
+
+      {confirmOpen && confirmTarget && (
+        <ConfirmDialog
+          open={confirmOpen}
+          title={confirmAction === 'delete' ? 'Delete article' : `${confirmAction.charAt(0).toUpperCase() + confirmAction.slice(1)} article`}
+          message={confirmAction === 'delete' ? `Are you sure you want to move "${confirmTarget.title}" to the recycle bin?` : `Are you sure you want to ${confirmAction} "${confirmTarget.title}"?`}
+          confirmLabel={confirmAction === 'delete' ? 'Move to recycle bin' : confirmAction.charAt(0).toUpperCase() + confirmAction.slice(1)}
+          onConfirm={handleConfirmAction}
+          onClose={() => { setConfirmOpen(false); setConfirmTarget(null); }}
+          loading={confirming}
+        />
+      )}
     </div>
   );
 };

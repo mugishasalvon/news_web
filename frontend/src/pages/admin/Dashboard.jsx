@@ -2,9 +2,20 @@ import { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import api from '../../services/api';
 import { useAuth } from '../../context/AuthContext';
+import { useLanguage } from '../../context/LanguageContext';
+import ConfirmDialog from '../../components/admin/ConfirmDialog';
 
-const AdminDashboard = () => {
+const getGreetingKey = () => {
+  const hour = new Date().getHours();
+  if (hour < 12) return 'goodMorning';
+  if (hour < 17) return 'goodAfternoon';
+  if (hour < 20) return 'goodEvening';
+  return 'goodNight';
+};
+
+  const AdminDashboard = () => {
   const { user, userType } = useAuth();
+  const { t } = useLanguage();
   const navigate = useNavigate();
   const isAuthor = userType === 'author';
   const role = user?.role;
@@ -16,6 +27,11 @@ const AdminDashboard = () => {
   const [myEpisodes, setMyEpisodes] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [confirmOpen, setConfirmOpen] = useState(false);
+  const [confirmTarget, setConfirmTarget] = useState(null);
+  const [confirmType, setConfirmType] = useState('news');
+  const [confirming, setConfirming] = useState(false);
+  const [message, setMessage] = useState('');
 
   useEffect(() => {
     if (isAuthor) {
@@ -43,6 +59,51 @@ const AdminDashboard = () => {
     }
   }, [isAuthor, role, user?.id]);
 
+  const handleDeleteNews = (item) => {
+    setError('');
+    setConfirmTarget(item);
+    setConfirmType('news');
+    setConfirmOpen(true);
+  };
+
+  const handleDeleteStory = (item) => {
+    setError('');
+    setConfirmTarget(item);
+    setConfirmType('story');
+    setConfirmOpen(true);
+  };
+
+  const handleDeleteEpisode = (item) => {
+    setError('');
+    setConfirmTarget(item);
+    setConfirmType('episode');
+    setConfirmOpen(true);
+  };
+
+  const handleConfirmAuthorAction = async () => {
+    if (!confirmTarget) return;
+    setConfirming(true);
+    try {
+      if (confirmType === 'news') {
+        await api.delete(`/news/${confirmTarget.id}`);
+        setMyNews((current) => current.filter((item) => item.id !== confirmTarget.id));
+      } else if (confirmType === 'story') {
+        await api.delete(`/admin/stories/${confirmTarget.id}`);
+        setMyStories((current) => current.filter((item) => item.id !== confirmTarget.id));
+      } else if (confirmType === 'episode') {
+        await api.delete(`/admin/episodes/${confirmTarget.id}`);
+        setMyEpisodes((current) => current.filter((item) => item.id !== confirmTarget.id));
+      }
+      setMessage(`${confirmType} deleted`);
+      setConfirmOpen(false);
+      setConfirmTarget(null);
+    } catch (err) {
+      setError(err.response?.data?.message || 'Delete failed');
+    } finally {
+      setConfirming(false);
+    }
+  };
+
   if (loading) return <div className="p-6 animate-pulse bg-gray-200 rounded-xl h-64" />;
   if (error) return <div className="p-6 text-center text-red-600">{error}</div>;
 
@@ -52,14 +113,15 @@ const AdminDashboard = () => {
       <div className="p-6 space-y-6">
         <div className="flex justify-between items-start">
           <div>
-            <h1 className="text-2xl font-bold text-slate-900">Author Dashboard</h1>
-            <p className="text-gray-600">Welcome back, {user?.name}</p>
+            <h1 className="text-2xl font-bold text-slate-900">{t('authorDashboard')}</h1>
+            <p className="text-gray-600">{t(getGreetingKey())}, {user?.name}</p>
           </div>
           <span className={`px-3 py-1 rounded-full text-xs font-medium ${role === 'full' ? 'bg-purple-100 text-purple-700' : role === 'stories_episodes' ? 'bg-blue-100 text-blue-700' : 'bg-green-100 text-green-700'}`}>
             Role: {roleLabel}
           </span>
         </div>
         {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
+        {message && <p role="status" className="text-sm text-green-700">{message}</p>}
         <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
           <div className="rounded-xl border border-gray-200 bg-white p-5">
             <p className="text-sm text-gray-500">Your Articles</p>
@@ -110,9 +172,16 @@ const AdminDashboard = () => {
                     <tr key={item.id} className="border-b border-gray-100">
                       <td className="px-4 py-3 text-gray-700">{item.title}</td>
                       <td className="px-4 py-3 text-gray-600">{item.status}</td>
-                      <td className="px-4 py-3">
-                        <Link to={`/admin/news/edit/${item.id}`} className="text-brand-600 hover:text-brand-800 text-xs">Edit</Link>
-                      </td>
+                  <td className="px-4 py-3">
+                    <Link to={`/admin/news/edit/${item.id}`} className="text-brand-600 hover:text-brand-800 text-xs">Edit</Link>
+                    <button
+                      type="button"
+                      onClick={() => handleDeleteNews(item)}
+                      className="ml-2 text-xs text-red-600 hover:text-red-800 underline"
+                    >
+                      Delete
+                    </button>
+                  </td>
                     </tr>
                   ))}
                 </tbody>
@@ -127,6 +196,7 @@ const AdminDashboard = () => {
                     <th className="px-4 py-3 text-xs font-medium text-gray-500 uppercase">Story Title</th>
                     <th className="px-4 py-3 text-xs font-medium text-gray-500 uppercase">Status</th>
                     <th className="px-4 py-3 text-xs font-medium text-gray-500 uppercase">Episodes</th>
+                    <th className="px-4 py-3 text-xs font-medium text-gray-500 uppercase">Action</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -135,6 +205,15 @@ const AdminDashboard = () => {
                       <td className="px-4 py-3 text-gray-700">{item.title}</td>
                       <td className="px-4 py-3 text-gray-600">{item.status}</td>
                       <td className="px-4 py-3 text-gray-600">{item.episodes_count || 0}</td>
+                      <td className="px-4 py-3">
+                        <button
+                          type="button"
+                          onClick={() => handleDeleteStory(item)}
+                          className="text-xs text-red-600 hover:text-red-800 underline"
+                        >
+                          Delete
+                        </button>
+                      </td>
                     </tr>
                   ))}
                 </tbody>
@@ -149,6 +228,7 @@ const AdminDashboard = () => {
                     <th className="px-4 py-3 text-xs font-medium text-gray-500 uppercase">Episode Title</th>
                     <th className="px-4 py-3 text-xs font-medium text-gray-500 uppercase">Story</th>
                     <th className="px-4 py-3 text-xs font-medium text-gray-500 uppercase">Status</th>
+                    <th className="px-4 py-3 text-xs font-medium text-gray-500 uppercase">Action</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -157,6 +237,15 @@ const AdminDashboard = () => {
                       <td className="px-4 py-3 text-gray-700">{item.title}</td>
                       <td className="px-4 py-3 text-gray-600">{item.story_id ? 'Story #' + item.story_id : '—'}</td>
                       <td className="px-4 py-3 text-gray-600">{item.status}</td>
+                      <td className="px-4 py-3">
+                        <button
+                          type="button"
+                          onClick={() => handleDeleteEpisode(item)}
+                          className="text-xs text-red-600 hover:text-red-800 underline"
+                        >
+                          Delete
+                        </button>
+                      </td>
                     </tr>
                   ))}
                 </tbody>
@@ -195,6 +284,18 @@ const AdminDashboard = () => {
             </table>
           </div>
         </div>
+
+        {confirmOpen && confirmTarget && (
+          <ConfirmDialog
+            open={confirmOpen}
+            title={confirmType === 'news' ? 'Delete article' : confirmType === 'story' ? 'Delete story' : 'Delete episode'}
+            message={`Are you sure you want to delete "${confirmTarget.title}"? This cannot be undone.`}
+            confirmLabel="Delete"
+            onConfirm={handleConfirmAuthorAction}
+            onClose={() => { setConfirmOpen(false); setConfirmTarget(null); }}
+            loading={confirming}
+          />
+        )}
       </div>
     );
   }
@@ -203,8 +304,8 @@ const AdminDashboard = () => {
     <div className="p-6 space-y-6">
       <div className="flex justify-between items-start">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">Dashboard</h1>
-          <p className="text-gray-600">Welcome back to the admin panel</p>
+          <h1 className="text-2xl font-bold text-slate-900">{t('adminDashboard')}</h1>
+          <p className="text-gray-600">{t(getGreetingKey())}, {user?.name}</p>
         </div>
         {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
       </div>

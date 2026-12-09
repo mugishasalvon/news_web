@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import api from '../../services/api';
 import LocalImageInput from '../../components/admin/LocalImageInput';
+import ConfirmDialog from '../../components/admin/ConfirmDialog';
 import { useAuth } from '../../context/AuthContext';
 
 const emptyAuthor = {
@@ -33,6 +34,10 @@ const Authors = () => {
   const [settingPassword, setSettingPassword] = useState(false);
   const [passwordError, setPasswordError] = useState('');
   const [passwordMessage, setPasswordMessage] = useState('');
+  const [confirmOpen, setConfirmOpen] = useState(false);
+  const [confirmTarget, setConfirmTarget] = useState(null);
+  const [confirmType, setConfirmType] = useState('delete');
+  const [confirming, setConfirming] = useState(false);
   const [setRoleOpen, setSetRoleOpen] = useState(false);
   const [roleAuthor, setRoleAuthor] = useState(null);
   const [roleValue, setRoleValue] = useState('news');
@@ -92,23 +97,38 @@ const Authors = () => {
 
   const handleToggle = async (author) => {
     setError('');
-    try {
-      const response = await api.put(`/authors/${author.id}`, { is_active: !Boolean(Number(author.is_active)) });
-      setAuthors((current) => current.map((item) => item.id === author.id ? response.data.data : item));
-    } catch (err) {
-      setError(err.response?.data?.message || 'Status update failed');
-    }
+    setConfirmTarget(author);
+    setConfirmType('toggle');
+    setConfirmOpen(true);
   };
 
-  const handleDelete = async (author) => {
-    if (!confirm(`Delete author "${author.name}"?`)) return;
+  const handleDelete = (author) => {
     setError('');
+    setConfirmTarget(author);
+    setConfirmType('delete');
+    setConfirmOpen(true);
+  };
+
+  const handleConfirmAction = async () => {
+    if (!confirmTarget) return;
+    setConfirming(true);
     try {
-      await api.delete(`/authors/${author.id}`);
-      setAuthors((current) => current.filter((item) => item.id !== author.id));
-      if (editingId === author.id) resetForm();
+      if (confirmType === 'delete') {
+        await api.delete(`/authors/${confirmTarget.id}`);
+        setAuthors((current) => current.filter((item) => item.id !== confirmTarget.id));
+        if (editingId === confirmTarget.id) resetForm();
+        setMessage('Author deleted');
+      } else if (confirmType === 'toggle') {
+        const response = await api.put(`/authors/${confirmTarget.id}`, { is_active: !Boolean(Number(confirmTarget.is_active)) });
+        setAuthors((current) => current.map((item) => item.id === confirmTarget.id ? response.data.data : item));
+        setMessage('Author status updated');
+      }
+      setConfirmOpen(false);
+      setConfirmTarget(null);
     } catch (err) {
-      setError(err.response?.data?.message || 'Delete failed');
+      setError(err.response?.data?.message || 'Action failed');
+    } finally {
+      setConfirming(false);
     }
   };
 
@@ -347,6 +367,18 @@ const Authors = () => {
             </form>
           </div>
         </div>
+      )}
+
+      {confirmOpen && confirmTarget && (
+        <ConfirmDialog
+          open={confirmOpen}
+          title={confirmType === 'delete' ? 'Delete author' : 'Change author status'}
+          message={confirmType === 'delete' ? `Are you sure you want to delete "${confirmTarget.name}"? This cannot be undone.` : `Are you sure you want to ${Boolean(Number(confirmTarget.is_active)) ? 'deactivate' : 'activate'} "${confirmTarget.name}"?`}
+          confirmLabel={confirmType === 'delete' ? 'Delete author' : 'Confirm'}
+          onConfirm={handleConfirmAction}
+          onClose={() => { setConfirmOpen(false); setConfirmTarget(null); }}
+          loading={confirming}
+        />
       )}
     </div>
   );

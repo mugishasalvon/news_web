@@ -79,6 +79,10 @@ const translations = {
     loginFailed: 'Login failed',
     signingIn: 'Signing in...',
     askAdminPassword: 'Ask an administrator to set your author password.',
+    goodMorning: 'Good morning',
+    goodAfternoon: 'Good afternoon',
+    goodEvening: 'Good evening',
+    goodNight: 'Good night',
   },
   fr: {
     home: 'Accueil',
@@ -156,6 +160,10 @@ const translations = {
     loginFailed: 'Échec de la connexion',
     signingIn: 'Connexion en cours...',
     askAdminPassword: 'Demandez à un administrateur de définir votre mot de passe auteur.',
+    goodMorning: 'Bonjour',
+    goodAfternoon: 'Bon après-midi',
+    goodEvening: 'Bonsoir',
+    goodNight: 'Bonne nuit',
   },
   rw: {
     home: 'Page y\'Ingabo',
@@ -233,6 +241,10 @@ const translations = {
     loginFailed: 'Kwishura injira',
     signingIn: 'Injira cycle...',
     askAdminPassword: 'Mugabo umurinzi uwirinde umwanga wa umushitsi.',
+    goodMorning: 'Mwaramutse',
+    goodAfternoon: 'Icyamanama',
+    goodEvening: 'Ijororo',
+    goodNight: 'Ijororo nza',
   },
 };
 
